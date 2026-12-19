@@ -122,8 +122,8 @@ class MainActivity : Activity() {
         if (offline.handled) {
             val ms = System.currentTimeMillis() - start
             ServiceLocator.db.logAction("TIER_0", cmd, offline.reply)
-            tvOutput.text = "[Tier 0 · ${ms}ms · ₹0]
-${offline.reply}"
+                        tvOutput.text = "[Tier 0 · ${ms}ms · ₹0]\n${offline.reply}"
+            
             refreshStatus()
             return
         }
@@ -133,8 +133,8 @@ ${offline.reply}"
             val res = ServiceLocator.geminiClient.ask(cmd)
             val ms = System.currentTimeMillis() - start
             ServiceLocator.db.logAction("TIER_2_${res.provider}", cmd, res.text)
-            tvOutput.text = "[${res.provider} · ${ms}ms]
-${res.text}"
+                        tvOutput.text = "[${res.provider} · ${ms}ms]\n${res.text}"
+            
             refreshStatus()
         }
     }
