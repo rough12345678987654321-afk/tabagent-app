@@ -147,9 +147,8 @@ class GeminiHttpClient(
         val keys = prefs.parseKeys(prefs.geminiKeysCsv)
         if (keys.isEmpty()) return null
 
-        val parts = JSONArray().put(JSONObject().put("text", "$systemInstruction
-
-$prompt"))
+                val parts = JSONArray().put(JSONObject().put("text", "$systemInstruction\n\n$prompt"))
+                
         if (!imageBase64Webp.isNullOrBlank()) {
             parts.put(
                 JSONObject().put(
