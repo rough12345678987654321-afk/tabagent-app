@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import java.io.File
 
 /**
- * Raw SQLiteOpenHelper with FTS5 + 5.0 MB hard storage watchdog.
+ * Raw SQLiteOpenHelper with FTS4 + 5.0 MB hard storage watchdog.
  * Auto-evicts oldest 25% of logs and runs incremental_vacuum at 4.5 MB.
  */
 class TabAgentDbHelper(private val context: Context) :
@@ -15,7 +15,7 @@ class TabAgentDbHelper(private val context: Context) :
 
     companion object {
         const val DB_NAME = "tabagent.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
         private const val WATCHDOG_THRESHOLD_BYTES = 4_500_000L // 4.5 MB
     }
 
@@ -28,7 +28,7 @@ class TabAgentDbHelper(private val context: Context) :
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
-            CREATE TABLE command_logs (
+            CREATE TABLE IF NOT EXISTS command_logs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 ts INTEGER NOT NULL,
                 tier TEXT NOT NULL,
@@ -39,15 +39,19 @@ class TabAgentDbHelper(private val context: Context) :
         )
         db.execSQL(
             """
-            CREATE VIRTUAL TABLE command_fts USING fts5(
-                utterance, result, content='command_logs', content_rowid='id'
+            CREATE VIRTUAL TABLE IF NOT EXISTS command_fts USING fts4(
+                utterance, result, content='command_logs'
             );
             """.trimIndent()
         )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Sprint 1 initial schema
+        if (oldVersion < 2) {
+            db.execSQL("DROP TABLE IF EXISTS command_fts;")
+            db.execSQL("DROP TABLE IF EXISTS command_logs;")
+            onCreate(db)
+        }
     }
 
     fun logAction(tier: String, utterance: String, result: String) {
@@ -61,7 +65,7 @@ class TabAgentDbHelper(private val context: Context) :
         val rowId = db.insert("command_logs", null, cv)
         if (rowId > 0) {
             db.execSQL(
-                "INSERT INTO command_fts(rowid, utterance, result) VALUES (?, ?, ?)",
+                "INSERT INTO command_fts(docid, utterance, result) VALUES (?, ?, ?)",
                 arrayOf(rowId, utterance, result)
             )
         }
