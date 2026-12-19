@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TabAgent</string>
+    <string name="a11y_description">Enables TabAgent to run offline voice reflexes, split-screen actions, and on-screen assistance with zero background polling.</string>
+</resources>

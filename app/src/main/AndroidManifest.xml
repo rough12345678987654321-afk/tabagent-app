@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".TabAgentApp"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_tabagent_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TabAgent">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 1-Tap Deep Link Setup: tabagent://setup?groq=k1,k2&cf_account=...&cf_token=...&gemini=k1,k2&openrouter=k1 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tabagent" android:host="setup" />
+            </intent-filter>
+        </activity>
+
+        <!-- Isolated :crash process for zero-token GitHub Issue triage -->
+        <activity
+            android:name=".ui.CrashHandlerActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:theme="@style/Theme.TabAgent.Dialog" />
+
+        <!-- Core Accessibility Service (Zero-polling idle) -->
+        <service
+            android:name=".a11y.TabAgentAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Live-Overlay Setup Wizard Pill -->
+        <service
+            android:name=".ui.SetupOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Displays a floating setup guide pill over system settings during initial onboarding." />
+        </service>
+
+    </application>
+</manifest>
