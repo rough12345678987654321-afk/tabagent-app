@@ -27,10 +27,8 @@ class CrashHandlerActivity : Activity() {
             .setMessage("Send a zero-token crash report to GitHub Issues?")
             .setPositiveButton("Open GitHub Issue") { _, _ ->
                 val title = Uri.encode("Crash Report (${Build.MODEL}, Android ${Build.VERSION.RELEASE})")
-                val body = Uri.encode("### Stacktrace
-```text
-$trace
-```")
+                val body = Uri.encode("### Stacktrace\n```text\n$trace\n```")
+                                
                 val url = "https://github.com/$repo/issues/new?title=$title&body=$body"
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 finish()
