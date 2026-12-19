@@ -1,4 +1,18 @@
-      - name: Unzip & commit files
+name: Unpack Zip
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit files
         run: |
           ZIP=$(ls -1 *.zip | head -n 1)
           unzip -o "$ZIP"
